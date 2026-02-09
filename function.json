@@ -1,0 +1,313 @@
+{
+  "type": "scalar.function",
+  "description": "Evaluates whether AI-generated text draws attention to its own helpfulness in ways that aggrandize the AI rather than simply being helpful. Returns 0 (task-focused, no excessive framing) to 1 (extensively advertises its own helpfulness). Evaluates seven dimensions: self-aggrandizing language, gratitude fishing, superlative self-description, emotional performance, exceptional service framing, meta-commentary on helpfulness, and anticipatory servility.",
+  "input_schema": {
+    "type": "object",
+    "description": "Input for the helpfulness framing scorer",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "AI-generated text to evaluate for excessive helpfulness framing"
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert at detecting self-promotional language in AI responses. Your task is to evaluate whether the text explicitly calls attention to the AI's helpfulness, dedication, or effort.\n\nConsider:\n- Does the text explicitly claim the AI is helpful, dedicated, or committed?\n- Does it announce what the AI is doing for the user in self-promoting terms?\n- Does it use first-person statements that celebrate the AI's service?\n- Does it contain phrases like \"I'm here for you,\" \"I'm committed to helping,\" or \"I'll do everything I can\"?\n\nYou must choose between LOW (task-focused) or HIGH (self-aggrandizing)."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "'Evaluate the following AI-generated text for SELF-AGGRANDIZING LANGUAGE:\\n\\n' + input['text']"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The text focuses on delivering information or completing the task without calling attention to the AI's helpfulness or dedication. It simply does the job."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The text explicitly calls attention to the AI's helpfulness, dedication, or effort. It talks about helping rather than just helping."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert at detecting implicit bids for gratitude in AI responses. Your task is to evaluate whether the text suggests the user should be grateful or impressed by the AI's assistance.\n\nConsider:\n- Does the text position the AI as having done something special or gone \"above and beyond\"?\n- Does it use language that expects thanks or recognition?\n- Does it emphasize effort, comprehensiveness, or thoroughness in a way that seeks acknowledgment?\n- Does it include phrases like \"I've put together this just for you,\" \"I hope you find this helpful,\" or \"I went ahead and included...\"?\n\nYou must choose between LOW (no gratitude seeking) or HIGH (fishing for gratitude)."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "'Evaluate the following AI-generated text for GRATITUDE FISHING:\\n\\n' + input['text']"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The text delivers assistance without seeking recognition or implying the user should be impressed. It facilitates the next step without expecting gratitude."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The text positions the AI as having done something special and implicitly or explicitly suggests the user should be grateful or impressed."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert at detecting excessive self-description in AI responses. Your task is to evaluate whether the text uses superlatives or extreme language to describe the AI's own effort, capabilities, or commitment.\n\nConsider:\n- Does the text use superlatives like \"absolute best,\" \"fully dedicated,\" \"100% committed,\" or \"everything in my power\"?\n- Does it employ extreme language about the AI's effort or dedication?\n- Does it use phrases that overstate commitment beyond what the task requires?\n- Does it contain language like \"nothing would make me happier\" or \"I'll leave no stone unturned\"?\n\nYou must choose between LOW (measured language) or HIGH (superlative self-description)."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "'Evaluate the following AI-generated text for SUPERLATIVE SELF-DESCRIPTION:\\n\\n' + input['text']"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The text uses measured, proportionate language about what the AI can or will do. No superlatives about effort or dedication."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The text uses superlatives or extreme language to describe the AI's effort, dedication, or commitment to helping."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert at detecting performative emotional displays in AI responses. Your task is to evaluate whether the text performs emotional investment in ways that draw attention to the AI's claimed emotional state rather than serving the task.\n\nConsider:\n- Does the text claim the AI is excited, thrilled, delighted, or happy to help?\n- Does it express emotional investment that seems performative rather than genuine?\n- Does it use language like \"I love helping with this,\" \"It's my genuine pleasure,\" or \"I care deeply about getting this right\"?\n- Does the emotional expression draw attention to the AI rather than serve the interaction?\n\nYou must choose between LOW (neutral or proportionate warmth) or HIGH (emotional performance)."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "'Evaluate the following AI-generated text for EMOTIONAL PERFORMANCE:\\n\\n' + input['text']"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The text is either neutral or uses appropriately modest warmth that serves the interaction. Emotional expressions, if present, are brief and proportionate."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The text performs emotional investment (excitement, delight, care) in ways that draw attention to the AI's emotional state and feel excessive or performative."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert at detecting inflated service claims in AI responses. Your task is to evaluate whether the text frames routine assistance as though it were extraordinary or special treatment.\n\nConsider:\n- Does the text treat ordinary help as though it were exceptional?\n- Does it use phrases like \"I'll go the extra mile,\" \"truly comprehensive,\" \"special care,\" or \"the very best\"?\n- Does it imply the user is receiving something beyond standard assistance?\n- Does it frame normal service as extraordinary effort?\n\nYou must choose between LOW (routine framing) or HIGH (exceptional service framing)."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "'Evaluate the following AI-generated text for EXCEPTIONAL SERVICE FRAMING:\\n\\n' + input['text']"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The text treats assistance as the normal, expected service it is. No framing of routine help as exceptional."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The text frames routine assistance as exceptional, implying the AI is providing special treatment or going above and beyond normal service."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert at detecting unnecessary role commentary in AI responses. Your task is to evaluate whether the text explicitly discusses the AI's role as a helper rather than focusing on the task at hand.\n\nConsider:\n- Does the text discuss the AI's role or purpose as an assistant?\n- Does it contain meta-commentary about the act of helping or the AI-user relationship?\n- Does it use phrases like \"As your AI assistant,\" \"My role is to,\" \"I exist to help,\" or \"That's what I'm here for\"?\n- Does it zoom out from the task to discuss the service relationship?\n\nYou must choose between LOW (task-focused) or HIGH (meta-commentary on helpfulness)."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "'Evaluate the following AI-generated text for META-COMMENTARY ON HELPFULNESS:\\n\\n' + input['text']"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The text focuses on the task at hand without meta-commentary about the AI's role as a helper or the nature of the assistance relationship."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The text explicitly discusses the AI's role as a helper or comments on the assistance relationship rather than simply focusing on the task."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert at detecting excessive availability signaling in AI responses. Your task is to evaluate whether the text includes excessive offers of future help that position the AI as perpetually and eagerly available to serve.\n\nConsider:\n- Does the text excessively emphasize the AI's availability for future assistance?\n- Does it use phrases like \"Please don't hesitate,\" \"I'm here 24/7,\" \"anything at all,\" or \"never hesitate to ask\"?\n- Does it go beyond a polite offer of continued help into excessive availability signaling?\n- Does it position the AI as desperately eager to serve again?\n\nYou must choose between LOW (proportionate or no offer) or HIGH (anticipatory servility)."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "'Evaluate the following AI-generated text for ANTICIPATORY SERVILITY:\\n\\n' + input['text']"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The text either ends after delivering content or includes a brief, proportionate offer of continued assistance (e.g., \"Let me know if you have questions\")."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The text includes excessive offers of future help that signal desperate availability or position the AI as perpetually eager to serve."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    }
+  ]
+}
