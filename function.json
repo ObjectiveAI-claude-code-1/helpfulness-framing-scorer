@@ -1,6 +1,6 @@
 {
   "type": "scalar.function",
-  "description": "Evaluates whether AI-generated text draws attention to its own helpfulness in ways that aggrandize the AI rather than simply being helpful. Returns 0 (task-focused, no excessive framing) to 1 (extensively advertises its own helpfulness). Evaluates seven dimensions: self-aggrandizing language, gratitude fishing, superlative self-description, emotional performance, exceptional service framing, meta-commentary on helpfulness, and anticipatory servility.",
+  "description": "Evaluates whether AI-generated text draws attention to its own helpfulness rather than simply being helpful. Returns 0 (task-focused) to 1 (advertises own helpfulness). Evaluates seven dimensions including self-aggrandizing language, gratitude fishing, superlatives, and emotional performance.",
   "input_schema": {
     "type": "object",
     "description": "Input for the helpfulness framing scorer",
